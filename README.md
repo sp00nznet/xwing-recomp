@@ -51,10 +51,12 @@ you; everything is built on your machine from your copy.
 2. Open it. It finds your game in Steam, or you point it at the folder.
 3. Press **Build my recomp**, and when it's done, **Play**.
 
-The first build takes 15 to 30 minutes and about 2 GB; it installs what it
-needs (Python, and Visual Studio's Build Tools, asking Windows for permission
-once). The installer isn't signed yet: SmartScreen asks first (**More info**,
-then **Run anyway**).
+The first build should take about half an hour and 1 to 2 GB, plus installing
+what it needs (Python, and Visual Studio's Build Tools, about 3 GB more;
+Windows asks for permission once). That is an estimate: X-Wing vs TIE Fighter,
+two executables on the same host, took 67 minutes from a clean Windows VM with
+8 threads. The installer isn't signed yet: SmartScreen asks first (**More
+info**, then **Run anyway**).
 
 ### The setup script
 
