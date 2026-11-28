@@ -88,8 +88,12 @@ You need:
    mkdir work
    py -3 ..\pcrecomp\tools\drm\steamstub.py game\XWING95.EXE work\xwing95.exe
    ```
-   It prints the stub it found (`SteamStub 3.x: app ...`) and
-   `wrote work\xwing95.exe`.
+   It prints:
+   ```
+   SteamStub 3.x (signature 0xC0DEC0DF): app 354430, header 0x00640220
+     .text 0x00401000+0xC1400 decrypted (AES-256-CBC); OEP 0x004B76F0
+   wrote work\xwing95.exe
+   ```
 3. Catalog and lift it:
    ```
    py -3 ..\pcrecomp\tools\disasm\disasm32.py work\xwing95.exe -o work\functions.json
