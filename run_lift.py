@@ -2,7 +2,7 @@
 """X-Wing lift driver: xwing95.exe -> src/recomp/gen/.
 
 xwing95.exe is X-Wing for Windows 95 (MSVC, DirectDraw, base 0x00400000), the
-Steam build after Steamless removed its SteamStub wrapper, catalogued by
+Steam build after pcrecomp's tools/drm/steamstub.py removed its SteamStub wrapper, catalogued by
 disasm32 into work/functions.json. The driver is Crazy Taxi's.
 
     py -3 run_lift.py --all
@@ -36,7 +36,7 @@ STATS = os.path.join(_HERE, 'work', 'lift_stats.json')
 # addresses: it would crash in the game, so it is refused (README).
 MODULES = [
     (os.path.join(_HERE, 'work', 'xwing95.exe'), os.path.join(_HERE, 'work', 'functions.json'),
-     0x356e4ca4, 'XWING95.EXE from Steam, unwrapped by Steamless'),
+     0x356e4ca4, 'XWING95.EXE from Steam, unwrapped by pcrecomp tools/drm/steamstub.py'),
 ]
 
 # Entries the catalog does not find (seed_from_log.py from runs).

@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `Setup.cmd` (`tools/setup.ps1`): from a download to a build in one
+  double-click. It checks the tools and asks before installing any, copies the
+  game from Steam into `game\`, removes the SteamStub DRM, catalogs, lifts and
+  builds, and leaves `X-Wing (recomp)`. A rerun skips finished steps.
+- `launcher/launcher.json` and an installer workflow for recomp-launcher, run
+  on pushes to master and on `v*` tags.
 - X-Wing's Windows 95 executable (the Steam edition, SteamStub removed with
   Steamless) lifted on pcrecomp `native32` with the Crazy Taxi recomp's host:
   it boots and plays the intro.
@@ -24,6 +30,8 @@ All notable changes to this project are documented here. The format follows
   DirectSound and the music play.
 
 ### Changed
+- The SteamStub DRM is removed with pcrecomp's `tools/drm/steamstub.py`
+  instead of Steamless, so nothing outside the toolkit is needed.
 - `--keys` scripts take 512 steps, and shots queue so a burst keeps every
   frame; the README has a hero GIF.
 - The CD music is played by the host (`music.c`, from xvt-recomp), decoding

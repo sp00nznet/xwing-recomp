@@ -42,25 +42,54 @@ folder `STAR WARS X-Wing/remastered`, which holds the Windows 95 game
 (`XWING95.EXE`). Nothing from the game is in this repository or downloaded for
 you; everything is built on your machine from your copy.
 
-You also need:
+### The installer (easiest)
 
-- Visual Studio 2022 (any edition, or the Build Tools) with the C++ x86 tools,
-  CMake 3.20 or later and Ninja;
-- Python 3 with the `capstone` module;
-- [pcrecomp](https://github.com/sp00nznet/pcrecomp), cloned beside this
-  folder (`..\pcrecomp`);
-- [Steamless](https://github.com/atom0s/Steamless), to unwrap the SteamStub
-  DRM from your copy.
+1. Download `XWing-Recomp-Installer-windows-x64.exe`: from the
+   [releases](https://github.com/sp00nznet/xwing-recomp/releases) once there is one, until then from the newest run
+   of the [installer workflow](https://github.com/sp00nznet/xwing-recomp/actions/workflows/installer.yml) (signed
+   in to GitHub, under **Artifacts**).
+2. Open it. It finds your game in Steam, or you point it at the folder.
+3. Press **Build my recomp**, and when it's done, **Play**.
+
+The first build takes 15 to 30 minutes and about 2 GB; it installs what it
+needs (Python, and Visual Studio's Build Tools, asking Windows for permission
+once). The installer isn't signed yet: SmartScreen asks first (**More info**,
+then **Run anyway**).
+
+### The setup script
+
+1. Download this repository (the green **Code** button, then **Download ZIP**)
+   and unzip it somewhere with 2 GB free.
+2. Double-click **`Setup.cmd`**.
+3. Play with `X-Wing (recomp)` in that folder.
+
+The script asks before installing anything, finds the game in Steam
+(`Setup.cmd -GameDir <folder>` names it; `-Yes` answers yes to everything),
+copies it into `game\`, removes the SteamStub DRM from your copy, catalogs, lifts and builds it,
+and makes the shortcut. A rerun skips finished steps; if it stops, it says why
+in one sentence, and the details are in `setup.log`.
 
 ### Step by step
 
+You need:
+
+- Visual Studio 2022 (any edition, or the Build Tools) with the C++ x86 tools;
+  CMake and Ninja come with them;
+- Python 3.10 or later with `pefile`, `capstone` and `cryptography`
+  (`py -3 -m pip install pefile capstone cryptography`);
+- [pcrecomp](https://github.com/sp00nznet/pcrecomp), cloned beside this
+  folder (`..\pcrecomp`).
+
 1. Copy the Steam folder `STAR WARS X-Wing/remastered` into `game/`.
-2. The Steam executable is wrapped in SteamStub DRM. Unwrap your copy with
-   Steamless and put the result at `work/xwing95.exe`:
+2. Remove the SteamStub DRM from your copy with pcrecomp's `steamstub.py`,
+   which decrypts the code with the key the stub carries (statically: nothing
+   is run):
    ```
-   Steamless.CLI.exe game\XWING95.EXE
-   copy game\XWING95.EXE.unpacked.exe work\xwing95.exe
+   mkdir work
+   py -3 ..\pcrecomp\tools\drm\steamstub.py game\XWING95.EXE work\xwing95.exe
    ```
+   It prints the stub it found (`SteamStub 3.x: app ...`) and
+   `wrote work\xwing95.exe`.
 3. Catalog and lift it:
    ```
    py -3 ..\pcrecomp\tools\disasm\disasm32.py work\xwing95.exe -o work\functions.json
@@ -68,6 +97,11 @@ You also need:
    ```
 4. Build: `build.cmd` (Visual Studio 2022, x86 tools).
 5. Run: `build\xwingrecomp.exe --run`
+
+Usual trip-ups: `py` is the Python launcher; if only `python` answers, use
+that. The Microsoft Store's `python` alias opens the Store instead of running
+Python (turn it off in Settings, Apps, Advanced app settings, App execution
+aliases). A new install changes PATH only in a new window.
 
 ### Test switches
 
@@ -93,7 +127,7 @@ missions are not checked yet.
 
 | Stage | State |
 |---|---|
-| Version recompiled | the Steam edition's `XWING95.EXE` (Windows 95, 1998), unwrapped with Steamless |
+| Version recompiled | the Steam edition's `XWING95.EXE` (Windows 95, 1998), with its SteamStub removed (pcrecomp's `steamstub.py`) |
 | Lift | the whole executable (`run_lift.py --all`), from pcrecomp's `disasm32` catalog |
 | Intro, pilot registration | work |
 | Concourse | works: tech room, film room, historical combat |
