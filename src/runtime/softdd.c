@@ -526,6 +526,9 @@ static HRESULT WINAPI s_GetColorKey(IDirectDrawSurface* This, DWORD f, LPDDCOLOR
 static HRESULT WINAPI s_GetDC(IDirectDrawSurface* This, HDC* out) {
     if (!SELF->hdc) SELF->hdc = CreateCompatibleDC(NULL);
     SelectObject(SELF->hdc, SELF->hbm);
+    /* The DIB keeps the colors it was made with, often before the palette was
+     * set: GDI must map colors by the table the surface is presented with. */
+    if (SELF->bpp == 8) SetDIBColorTable(SELF->hdc, 0, 256, bmi8(SELF->w, SELF->h)->bmiColors);
     *out = SELF->hdc;
     return DD_OK;
 }
