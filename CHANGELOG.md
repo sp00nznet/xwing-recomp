@@ -43,6 +43,8 @@ All notable changes to this project are documented here. The format follows
   added; the roadmap says what is out of scope.
 
 ### Fixed
+- The game no longer thinks every key is held down on a PC that has been up
+  for 25 to 50 days.
 - softdd: text and pictures the game draws with GDI on an 8-bit surface get
   the current palette. The surface kept the colors it was made with, often
   from before the palette was set. Found by

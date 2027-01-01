@@ -446,6 +446,9 @@ static void evq_push(DWORD dik, DWORD data) {
 }
 static volatile LONG g_cur_x = 320, g_cur_y = 240;
 static volatile DWORD g_button_until;
+/* Is a scripted press still down? The tick count passes 2^31 after 25 days of
+ * uptime, so a signed comparison with an entry never set (0) says yes. */
+static int held(DWORD until, DWORD now) { return until && until - now - 1 < 3600000; }
 
 static const struct { const char* n; int dik, vk; } g_keynames[] = {
     { "esc", 0x01, VK_ESCAPE }, { "enter", 0x1C, VK_RETURN }, { "space", 0x39, VK_SPACE },
@@ -571,7 +574,7 @@ static void shim_GetKeyboardState(void) {
     else r = GetKeyboardState(b);
     DWORD now = GetTickCount();
     for (int i = 0; i < 256; i++)
-        if ((int)(g_vk_until[i] - now) > 0) b[i] |= 0x80;
+        if (held(g_vk_until[i], now)) b[i] |= 0x80;
     g_eax = r;
     g_esp += 4 + 1 * 4;
 }
@@ -629,10 +632,10 @@ static HRESULT WINAPI hook_GetDeviceState(void* dev, DWORD n, void* data) {
     if (g_scripted && hr == 0) memset(data, 0, n);
     if (n == 256) {
         for (int i = 0; i < 256; i++)
-            if ((int)(g_key_until[i] - now) > 0) b[i] = 0x80;
+            if (held(g_key_until[i], now)) b[i] = 0x80;
         if (g_scripted) hr = 0;
     } else if (n == 16 || n == 20) {          /* DIMOUSESTATE(2): lX lY lZ, buttons */
-        if ((int)(g_button_until - now) > 0) b[12] = 0x80;
+        if (held(g_button_until, now)) b[12] = 0x80;
         if (g_scripted) hr = 0;
     }
     return hr;
